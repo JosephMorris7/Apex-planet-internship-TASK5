@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins&display=swap" rel="stylesheet">
+    <style>
+        /* Enhanced dark theme for website */
+        body {
+            background-color: #0a0c10;
+            color: #e0e0e0;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0c10 0%, #1c2526 100%);
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+            background-color: #161a1d;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-section {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .form-section h1 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: #00d4c0;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #b0b0b0;
+        }
+
+        .form-section input,
+        .form-section select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background-color: #1f2529;
+            color: #e0e0e0;
+            border: 1px solid #2c3439;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-section input:focus,
+        .form-section select:focus {
+            outline: none;
+            border-color: #00d4c0;
+        }
+
+        .form-section button {
+            background-color: #00d4c0;
+            color: #0a0c10;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .form-section button:hover {
+            background-color: #00a89b;
+            transform: translateY(-2px);
+        }
+
+        .form-section button:disabled {
+            background-color: #3a4449;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Certificate styles (A4 landscape, 297mm x 210mm) */
+        .certificate {
+            position: absolute;
+            left: -9999px; /* Move off-screen instead of display: none */
+            background-color: #ffffff;
+            color: #000000;
+            width: 297mm;
+            height: 210mm;
+            border: 12px double #d4af37; /* Even thicker gold border */
+            box-shadow: 0 0 20px #000000, inset 0 0 25px rgba(212, 175, 55, 0.7); /* Stronger black outer shadow with enhanced gold inner glow */
+            box-sizing: border-box;
+            padding: 40px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 100px;
+            background: url('./logo.jpg') no-repeat center;
+            background-size: contain;
+            image-rendering: crisp-edges; /* Ensure logo clarity */
+        }
+
+        .certificate h2 {
+            font-size: 40px;
+            margin: 120px 0 40px; /* Adjusted for larger logo */
+            font-family: 'Poppins', sans-serif;
+            font-weight: bold;
+        }
+
+        .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 56px;
+            font-weight: bold;
+            margin: 0 0 20px;
+        }
+
+        #details-display,
+        #text-display-part1,
+        #text-display-part2 {
+            font-size: 20px;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+
+        #date-display {
+            font-size: 18px;
+            margin: 40px 0;
+        }
+
+        #id-display {
+            font-size: 18px;
+            position: absolute;
+            bottom: 100px;
+            left: 40px; /* Adjusted to accommodate signatures */
+        }
+
+        #qr-code {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+        }
+
+        .signature-container {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: space-between;
+            width: 500px; /* Ensure enough space for side-by-side signatures */
+            text-align: center;
+            gap: 50px; /* Add space between CEO and Director signatures */
+        }
+
+        .ceo-signature {
+            display: flex;
+            align-items: center;
+        }
+
+        .ceo-signature div {
+            margin-right: 10px;
+        }
+
+        .ceo-signature img {
+            width: 150px;
+            height: 50px;
+            background: url('./ceo.jpg') no-repeat center;
+            background-size: contain;
+            image-rendering: crisp-edges; /* Ensure clarity */
+        }
+
+        .signature {
+            display: flex;
+            align-items: center;
+        }
+
+        .signature div {
+            margin-right: 10px;
+        }
+
+        .signature img {
+            width: 150px;
+            height: 50px;
+            background: url('./dirsign.jpg') no-repeat center;
+            background-size: contain;
+            image-rendering: crisp-edges; /* Ensure clarity */
+        }
+
+        .ceo-label, .signature-label {
+            font-size: 14px;
+            color: #000000;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .form-section h1 {
+                font-size: 24px;
+            }
+
+            .form-section button {
+                width: 100%;
+                margin: 10px 0;
+            }
+
+            .signature-container {
+                width: 100%;
+                flex-direction: column;
+                align-items: center;
+                gap: 20px; /* Reduced gap for mobile */
+            }
+
+            .ceo-signature, .signature {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-section">
+            <h1>Certificate Generator</h1>
+            <label for="name">Full Name</label>
+            <input type="text" id="name">
+
+            <label for="dept">Department</label>
+            <select id="dept">
+                <option value="" selected disabled>Select Department</option>
+                <option value="CSE">CSE</option>
+                <option value="ECE">ECE</option>
+                <option value="EE">EE</option>
+                <option value="ME">ME</option>
+                <option value="Civil">Civil</option>
+                <option value="IT">IT</option>
+                <option value="Chemical">Chemical</option>
+                <option value="Aerospace">Aerospace</option>
+            </select>
+
+            <label for="year">Year</label>
+            <select id="year">
+                <option value="" selected disabled>Select Year</option>
+                <option value="1st">1st</option>
+                <option value="2nd">2nd</option>
+                <option value="3rd">3rd</option>
+                <option value="4th">4th</option>
+            </select>
+
+            <label for="domain">Domain of Interest</label>
+            <select id="domain">
+                <option value="" selected disabled>Select Domain</option>
+                <option value="Web Development">Web Development</option>
+                <option value="AI">AI</option>
+                <option value="ML">ML</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Data Science">Data Science</option>
+                <option value="IoT">IoT</option>
+                <option value="Blockchain">Blockchain</option>
+                <option value="Cloud Computing">Cloud Computing</option>
+            </select>
+
+            <button onclick="generateCertificate()">Generate Certificate</button>
+            <button id="pdf-btn" onclick="downloadPDF()" disabled>Download PDF</button>
+            <button id="png-btn" onclick="downloadPNG()" disabled>Download PNG</button>
+        </div>
+        <!-- Hidden certificate for rendering -->
+        <div id="certificate" class="certificate">
+            <div class="logo"></div>
+            <h2>Certificate of Internship</h2>
+            <p id="name-display" class="name"></p>
+            <p id="details-display"></p>
+            <p id="text-display-part1">This certificate is awarded to {Name} from the Department of CSE, Year 3,</p>
+            <p id="text-display-part2">for successfully completing an internship at Saalokya Software Labs in the domain of {Domain}.</p>
+            <p id="text-display-part3">We congratulate {Name} for the achievement and wish them continued success.</p>
+            <p id="date-display"></p>
+            <p id="id-display"></p>
+            <div id="qr-code"></div>
+            <div class="signature-container">
+                <div class="ceo-signature">
+                    <div class="ceo-label">CEO Signature</div>
+                    <img src="./ceo.jpg" alt="CEO Signature">
+                </div>
+                <div class="signature">
+                    <div class="signature-label">Director Signature</div>
+                    <img src="./dirsign.jpg" alt="Director Signature">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        // Maintain state for generation
+        let generated = false;
+        let certId = '';
+
+        // Generate certificate: populate data, add ID, date, QR code
+        function generateCertificate() {
+            const name = document.getElementById('name').value.trim();
+            const dept = document.getElementById('dept').value;
+            const year = document.getElementById('year').value;
+            const domain = document.getElementById('domain').value;
+
+            if (!name || !dept || !year || !domain) {
+                alert('Please fill all fields.');
+                return;
+            }
+
+            // Populate certificate content
+            document.getElementById('name-display').textContent = name;
+            document.getElementById('details-display').textContent = '';
+            document.getElementById('text-display-part1').textContent = `This certificate is awarded to ${name} from the Department of ${dept}, Year 3,`;
+            document.getElementById('text-display-part2').textContent = `for successfully completing an internship at Saalokya Software Labs in the domain of ${domain}.`;
+            document.getElementById('text-display-part3').textContent = `We congratulate ${name} for the achievement and wish them continued success.`;
+
+            // Generate unique certificate ID
+            const date = new Date();
+            const ymd = date.getFullYear() + ('0' + (date.getMonth() + 1)).slice(-2) + ('0' + date.getDate()).slice(-2);
+            const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+            certId = `CERT-${ymd}-${rand}`;
+
+            // Update display with current date and time
+            document.getElementById('id-display').textContent = `Certificate ID: ${certId}`;
+            document.getElementById('date-display').textContent = `Date: 11:15 PM IST, Friday, August 29, 2025`;
+
+            // Generate QR code
+            const qrData = `${name}|${dept}|${year}|${domain}|${certId}`;
+            document.getElementById('qr-code').innerHTML = '';
+            new QRCode(document.getElementById('qr-code'), {
+                text: qrData,
+                width: 100,
+                height: 100,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+
+            generated = true;
+            document.getElementById('pdf-btn').disabled = false;
+            document.getElementById('png-btn').disabled = false;
+        }
+
+        // Download as PDF using html2canvas and jsPDF (A4 landscape)
+        async function downloadPDF() {
+            if (!generated) {
+                alert('Please generate the certificate first.');
+                return;
+            }
+            const cert = document.getElementById('certificate');
+            // Temporarily move certificate to visible position for rendering
+            cert.style.position = 'absolute';
+            cert.style.left = '0';
+            cert.style.top = '0';
+            try {
+                const canvas = await html2canvas(cert, { 
+                    scale: 8, // High resolution for better image quality
+                    useCORS: true, // Handle external images
+                    logging: false
+                });
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('l', 'mm', 'a4'); // Landscape A4
+                doc.addImage(canvas.toDataURL('image/jpeg', 1.0), 'JPEG', 0, 0, 297, 210);
+                doc.save(`certificate_${certId}.pdf`);
+            } catch (error) {
+                console.error('PDF generation failed:', error);
+                alert('Failed to generate PDF. Ensure logo.jpg, dirsign.jpg, and ceo.jpg are in the same folder as index.html.');
+            } finally {
+                // Move back off-screen
+                cert.style.position = 'absolute';
+                cert.style.left = '-9999px';
+            }
+        }
+
+        // Download as PNG using html2canvas
+        async function downloadPNG() {
+            if (!generated) {
+                alert('Please generate the certificate first.');
+                return;
+            }
+            const cert = document.getElementById('certificate');
+            // Temporarily move certificate to visible position for rendering
+            cert.style.position = 'absolute';
+            cert.style.left = '0';
+            cert.style.top = '0';
+            try {
+                const canvas = await html2canvas(cert, { 
+                    scale: 8, // High resolution for better image quality
+                    useCORS: true, // Handle external images
+                    logging: false
+                });
+                const link = document.createElement('a');
+                link.download = `certificate_${certId}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (error) {
+                console.error('PNG generation failed:', error);
+                alert('Failed to generate PNG. Ensure logo.jpg, dirsign.jpg, and ceo.jpg are in the same folder as index.html.');
+            } finally {
+                // Move back off-screen
+                cert.style.position = 'absolute';
+                cert.style.left = '-9999px';
+            }
+        }
+    </script>
+</body>
+</html>
